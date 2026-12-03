@@ -16,8 +16,6 @@ Beautifulsoup4
 translate
 termcolor
 func_timeout
-replace
-input
 opencc
 pypinyin
 
