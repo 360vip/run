@@ -222,3 +222,46 @@ jobs:
           echo "zuboip 目录已成功推送到私库"
           cd /
           rm -rf /tmp/push-repo
+
+      # ========== 10. 生成并推送 zubo.txt 到本地仓库 ==========
+      - name: 生成并推送 zubo.txt 到本地仓库 🚀
+        run: |
+          set -e
+          echo "生成 zubo.txt ..."
+
+          # 生成最新内容（覆盖写，保证是最新的）
+          {
+            echo "组播服务IP节目检测运行完成"
+            echo "更新时间：$(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S') (北京时间)"
+          } > "${{ github.workspace }}/zubo.txt"
+
+          echo "zubo.txt 内容："
+          cat "${{ github.workspace }}/zubo.txt"
+
+          cd "${{ github.workspace }}"
+
+          # 配置提交身份（若与前面的私库推送不同仓库，可复用，不影响）
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+
+          # 检查文件是否有变更（保证内容最新；若完全相同则不提交）
+          git add zubo.txt
+          if git diff --cached --quiet; then
+            echo "zubo.txt 内容未变化，无需提交"
+            exit 0
+          fi
+
+          git commit -m "更新 zubo.txt - $(TZ='Asia/Shanghai' date '+%Y-%m-%d %H:%M:%S')"
+
+          # 拉取最新后再推送，避免并发冲突
+          if ! git pull --rebase origin "${{ github.ref_name }}"; then
+            echo "错误: git pull --rebase 失败，可能有冲突，终止推送"
+            exit 1
+          fi
+
+          if ! git push origin "HEAD:${{ github.ref_name }}"; then
+            echo "错误: git push 失败"
+            exit 1
+          fi
+
+          echo "zubo.txt 已成功推送到本地仓库"
